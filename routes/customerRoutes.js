@@ -105,5 +105,54 @@ router.delete("/delete/:id", async (req, res) => {
   }
 });
 
+router.put("/update/:customerId", async (req, res) => {
+  try {
+    const { customerId } = req.params;
+
+    const {
+      pax,
+      referralPerson,
+      status,
+      travelMonth,
+      batch,
+      followUp
+    } = req.body;
+
+    // ✅ validation
+    if (status === "interested" && !followUp) {
+      return res.status(400).json({
+        message: "Follow-up is required when status is interested"
+      });
+    }
+
+    // ✅ build update object safely
+    const updateData = {};
+    if (pax !== undefined) updateData.pax = pax;
+    if (referralPerson !== undefined) updateData.referralPerson = referralPerson;
+    if (status !== undefined) updateData.status = status;
+    if (travelMonth !== undefined) updateData.travelMonth = travelMonth;
+    if (batch !== undefined) updateData.batch = batch;
+    if (followUp !== undefined) updateData.followUp = followUp;
+
+    const updatedCustomer = await Customer.findByIdAndUpdate(
+      customerId,
+      { $set: updateData },
+      { new: true }
+    );
+
+    if (!updatedCustomer) {
+      return res.status(404).json({ message: "Customer not found" });
+    }
+
+    res.status(200).json({
+      message: "Customer updated successfully",
+      customer: updatedCustomer
+    });
+
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 
 export default router;
